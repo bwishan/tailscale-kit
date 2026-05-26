@@ -1,0 +1,11 @@
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+Examples/TailnetSampleApp/build/
+Examples/TailnetMacSampleApp/build/
+Vendor/libtailscale/
+Vendor/CTailscaleBuild/
+Vendor/CTailscale.xcframework/
