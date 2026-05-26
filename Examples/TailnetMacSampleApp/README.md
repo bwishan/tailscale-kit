@@ -19,6 +19,8 @@ xcodebuild -project Examples/TailnetMacSampleApp/TailnetMacSampleApp.xcodeproj \
   -target TailnetMacSampleApp \
   -configuration Debug \
   -destination 'platform=macOS,arch=arm64' \
+  SYMROOT="$PWD/Examples/TailnetMacSampleApp/build" \
+  OBJROOT="$PWD/Examples/TailnetMacSampleApp/build" \
   ARCHS=arm64 \
   CODE_SIGNING_ALLOWED=NO build
 ```

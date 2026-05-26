@@ -1,14 +1,23 @@
 # TailnetSampleApp
 
-This folder contains the source for a minimal SwiftUI iOS sample that uses TailnetKit to route one host through an embedded Tailscale node.
+This folder contains a runnable SwiftUI iOS sample app that uses TailnetKit to route URL fetches and embedded browser traffic through an embedded Tailscale node.
 
-To run it in Xcode:
+Build the native runtime first:
 
-1. Create a new iOS App target named `TailnetSampleApp`.
-2. Add this package as a local package dependency.
-3. Add the Swift files in `TailnetSampleApp/` to the app target.
-4. Run `Scripts/build-ctailscale.sh` from the repository root to build the `CTailscale` binary target.
-5. Set `targetHost` in `TailnetViewModel.swift` to a real tailnet host.
+```bash
+Scripts/build-ctailscale.sh
+```
+
+Then build and run the app with Xcode or:
+
+```bash
+xcodebuild -project Examples/TailnetSampleApp/TailnetSampleApp.xcodeproj \
+  -target TailnetSampleApp \
+  -configuration Debug \
+  -sdk iphonesimulator \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
+```
 
 The app starts the embedded node, opens the browser auth URL when Tailscale requires user login, and lets you test any `http` or `https` URL. It reports HTTP 200 as success and shows the response/error otherwise.
 

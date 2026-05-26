@@ -11,19 +11,23 @@ Sources/TailnetKit/
   TailnetClient.swift                  High-level node lifecycle facade
   TailnetConfiguration.swift           Node, auth, data-dir, and route options
   TailnetRoutePolicy.swift             Exact-host and suffix routing rules
-  TailnetHTTPClient.swift              Routes matching requests through tailnet
+  TailnetHTTPClient.swift              Optional policy-based request router
   TailnetWebSocketClient.swift         Selects proxied URLSession for WSS
   TailnetAuthCoordinator.swift         LocalAPI auth/status parsing
+  TailnetAuthStorage.swift             Keychain auth key + node state helpers
+  TailnetTestIsolation.swift           Clean diagnostic fetch/browser helpers
+  TailnetWebViewConfiguration.swift    WKWebView proxy configuration
   LibtailscaleEngine.swift             CTailscale/libtailscale adapter seam
 Tests/TailnetKitTests/                 Unit tests for routing, auth, proxying
-Examples/TailnetSampleApp/             SwiftUI sample app source
+Examples/TailnetSampleApp/             iOS SwiftUI sample app
+Examples/TailnetMacSampleApp/          macOS SwiftUI sample app
 ```
 
 ## Intended integration
 
 1. Build the native runtime with `Scripts/build-ctailscale.sh`.
-2. Configure `TailnetClient` with a specific host or suffix route policy.
-3. Create `TailnetHTTPClient` and `TailnetWebSocketClient` from the running client.
+2. Configure `TailnetClient` with the node name, auth mode, state directory, and route policy.
+3. Use `TailnetClient.data(for:)` / `data(from:)` for read-through reconnecting HTTP requests, or create policy-based `TailnetHTTPClient` / `TailnetWebSocketClient` wrappers when you need split routing.
 
 ```swift
 let client = TailnetClient(
@@ -40,11 +44,10 @@ if let authURL = status.browseToURL {
     try await client.completeInteractiveAuthentication()
 }
 
-let http = try TailnetHTTPClient(tailnetClient: client)
-let (data, _) = try await http.data(from: URL(string: "https://api.my-tailnet.ts.net/health")!)
+let (data, _) = try await client.data(from: URL(string: "https://api.my-tailnet.ts.net/health")!)
 ```
 
-Only requests whose host matches `TailnetRoutePolicy` use the embedded Tailscale SOCKS loopback proxy. Other app traffic continues over the normal internet session.
+`TailnetClient.data(from:)` sends the request through the embedded Tailscale SOCKS loopback proxy and reconnects first if saved node/auth state is available. If you need split routing, `TailnetHTTPClient` can send only URLs matching `TailnetRoutePolicy` through tailnet while leaving other app traffic on the normal internet session.
 
 ## Auth flow
 
@@ -95,7 +98,7 @@ try storage.clear()
 
 ## Native runtime
 
-The package imports a SwiftPM binary target named `CTailscale` on iOS. Build it with:
+The package imports a SwiftPM binary target named `CTailscale` on iOS and macOS. Build it with:
 
 ```bash
 Scripts/build-ctailscale.sh
