@@ -15,8 +15,11 @@ else
   git -C "$UPSTREAM_DIR" pull --ff-only
 fi
 
-make -C "$UPSTREAM_DIR" c-archive-ios-sim
-make -C "$UPSTREAM_DIR" c-archive
+(
+  cd "$UPSTREAM_DIR"
+  make c-archive-ios-sim
+  make c-archive
+)
 
 rm -rf "$BUILD_DIR" "$XCFRAMEWORK"
 mkdir -p "$BUILD_DIR/arm64-sim" "$BUILD_DIR/x86_64-sim" "$BUILD_DIR/macos" "$HEADERS_DIR"
